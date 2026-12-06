@@ -10,38 +10,38 @@ jobs:
   build-apk:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '22'
 
-      - name: Build web app
+      - name: Build web app bundle for Android assets
         run: |
-          npm install
+          npm ci
           npm run build
           mkdir -p android-app/app/src/main/assets/www
           cp -r dist/* android-app/app/src/main/assets/www/
 
-      - name: Setup Java
+      - name: Setup JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 17
+          distribution: 'temurin'
+          java-version: '17'
 
-      - name: Setup Gradle
+      - name: Setup Android SDK & Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
+      - name: Build Debug APK
         working-directory: android-app
         run: gradle assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: my-best-days-apk
+          name: my-best-60-android-apk
           path: android-app/app/build/outputs/apk/debug/app-debug.apk
